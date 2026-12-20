@@ -4,6 +4,7 @@ Practical engineering guides and implementation briefs for recurring IT tasks. T
 
 ## Kubernetes
 
+- [Helm cleanup for one-shot Jobs](kubernetes/helm-one-shot/helm-success-only-cleanup.md) — uninstall the release on success and retain failed Jobs for investigation.
 - [Spring Boot probes and Elastic Heartbeat](kubernetes/spring-boot-probes-heartbeat/kubernetes-probes-heartbeat-implementation.md) — copy this one file for the architecture, implementation, configuration, troubleshooting and acceptance checks.
 
 ## Conventions
