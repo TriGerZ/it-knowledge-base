@@ -1,11 +1,6 @@
----
-name: spring-boot-elastic-agent-logging
-description: Configure Dataplane and Workflows Spring Boot logs for Elastic Agent sidecars in Kubernetes. Use for offline implementation of ECS JSON file logging, Helm wiring, and ingestion validation.
----
-
 # Spring Boot logging with Elastic Agent sidecars
 
-Give Copilot this entire file and access to the target application and Helm repositories. To invoke it, ask Copilot to implement the logging setup below for Dataplane and Workflows and report the checks it actually ran. All required examples are inline. The sources at the end are optional.
+This implementation guide covers file logging for Dataplane and Workflows, collection by Elastic Agent sidecars, and validation before rollout. To use it with Copilot, provide this entire file alongside the target application and Helm repositories. The configuration examples and checks are included for offline use.
 
 ## Implementation contract
 
