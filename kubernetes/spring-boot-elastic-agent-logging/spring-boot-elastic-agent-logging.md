@@ -1,6 +1,6 @@
-# Spring Boot logging with Elastic Agent sidecars
+# Spring Boot 4 logging with Elastic Agent sidecars
 
-This implementation guide covers file logging for Dataplane and Workflows, collection by Elastic Agent sidecars, and validation before rollout. To use it with Copilot, provide this entire file alongside the target application and Helm repositories. The configuration examples and checks are included for offline use.
+This implementation guide targets Spring Boot 4.x and covers file logging for Dataplane and Workflows, collection by Elastic Agent sidecars, and validation before rollout. To use it with Copilot, provide this entire file alongside the target application and Helm repositories. The configuration examples and checks are included for offline use.
 
 ## Implementation contract
 
@@ -15,12 +15,12 @@ The data stream name is `logs-<dataset>-<namespace>`. The example takes the name
 
 ## Inspect the target first
 
-1. Locate both Java modules and their actual Deployment templates. Start with `charts/ads/dataplane` and `charts/ads/workflows` when present. Record the Spring Boot version, logging backend and any custom logging configuration. Check inherited Maven parent or Gradle plugin/dependency management if the module omits a version.
-2. Use the settings below with Spring Boot 3.4 or later and Boot's default Logback appenders. If the project has custom Logback, use the appender example below. For an older Boot release or another backend, inspect existing approved ECS encoders and their local documentation. If an encoder or configuration cannot be verified locally, report the compatibility gap before enabling JSON ingestion.
+1. Locate both Java modules and their actual Deployment templates. Start with `charts/ads/dataplane` and `charts/ads/workflows` when present. Confirm the Spring Boot 4 minor and patch release, logging backend and any custom logging configuration. Check inherited Maven parent or Gradle plugin/dependency management if the module omits a version.
+2. Use the settings below with Spring Boot 4 and its default Logback appenders. If the project has custom Logback, use the appender example below. For another logging backend, inspect its existing ECS support and configuration locally. If an encoder or configuration cannot be verified locally, report the compatibility gap before enabling JSON ingestion.
 3. Confirm the approved Elastic Agent image and version, an Elasticsearch HTTPS endpoint reachable from the pod, its trusted CA, and the name of a Secret in the workload namespace. This recipe uses standalone Agent with an Elasticsearch API key and a full Agent image that contains the Beats component. If the deployment mandates Fleet, use the same paths and JSON parser in the existing Fleet Custom Logs (Filestream) policy and adapt enrollment and state to that policy.
 4. Check whether a cluster collector already ingests these applications' console logs into Elasticsearch. Choose a single ingestion path for the same events, and preserve stdout for Kubernetes diagnostics. Confirm the pod security policy permits the volume group and agent UID. Verify the app can write the directory and the agent can read created files with the actual container identities.
 
-### Custom Logback on Spring Boot 3.4 and later
+### Custom Logback on Spring Boot 4
 
 For a custom `logback-spring.xml`, add this appender and an `<appender-ref ref="ADS_FILE"/>` on the intended logger alongside its existing console appender. Put both additions under the project's established deployment profile or logging switch, and enable that switch only in environments that supply the file logging settings. Avoid attaching the same appender to both a child logger and its ancestor with additivity enabled.
 
@@ -40,7 +40,7 @@ For a custom `logback-spring.xml`, add this appender and an `<appender-ref ref="
 </appender>
 ```
 
-Boot sets these properties from the deployment configuration shown below. Reuse an existing compatible rolling appender where possible and check the effective configuration of the deployed app.
+Spring Boot maps the deployment environment variables below to the logging properties and exposes the corresponding JVM system properties used by this XML. For example, `LOGGING_LOGBACK_ROLLINGPOLICY_MAXFILESIZE` binds to `logging.logback.rollingpolicy.max-file-size`, which Boot exposes as `LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE`. Reuse an existing compatible rolling appender where possible and check the effective configuration of the deployed app.
 
 ## Helm wiring
 
@@ -214,8 +214,8 @@ Return the changed files, assumed versions, how to enable the feature, and the o
 
 | Topic | Reference |
 | --- | --- |
-| Built-in ECS formatting and Logback properties | [Spring Boot 3.4 logging](https://docs.spring.io/spring-boot/3.4/reference/features/logging.html) |
-| Environment-variable property binding | [Spring Boot externalized configuration](https://docs.spring.io/spring-boot/3.4/reference/features/external-config.html) |
+| Built-in ECS formatting and Logback properties | [Spring Boot 4.0 logging](https://docs.spring.io/spring-boot/4.0/reference/features/logging.html), [Spring Boot 4.1 logging](https://docs.spring.io/spring-boot/4.1/reference/features/logging.html) |
+| Environment-variable property binding | [Spring Boot 4 externalized configuration](https://docs.spring.io/spring-boot/4.0/reference/features/external-config.html) |
 | Container configuration and state | [Elastic Agent in a container](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) |
 | Standalone manifest and config arguments | [Standalone Elastic Agent on Kubernetes](https://www.elastic.co/docs/reference/fleet/running-on-kubernetes-standalone) |
 | Agent inputs and environment provider | [Standalone inputs](https://www.elastic.co/docs/reference/fleet/elastic-agent-input-configuration), [Environment provider](https://www.elastic.co/docs/reference/fleet/env-provider) |
